@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BDB Pipeline – LIFA Digital</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#F4F6F9;color:#1a1a1a;min-height:100vh}
+.topbar{background:#1B3A6B;color:#fff;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.topbar-logo{font-size:15px;font-weight:700;letter-spacing:.5px}
+.topbar-divider{width:1px;height:24px;background:rgba(255,255,255,.25)}
+.topbar-title{font-size:14px;opacity:.85}
+.topbar-right{font-size:12px;opacity:.6}
+.page{max-width:1400px;margin:0 auto;padding:1.5rem 1.5rem 3rem}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:1.5rem}
+.metric{background:#fff;border-radius:8px;padding:14px 16px;border:1px solid #E2E8F0}
+.metric-label{font-size:12px;color:#64748B;margin-bottom:4px}
+.metric-value{font-size:26px;font-weight:700;color:#1B3A6B}
+.metric-sub{font-size:11px;color:#94A3B8;margin-top:2px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center}
+.controls select{font-size:13px;padding:7px 12px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;color:#1a1a1a;cursor:pointer}
+.controls select:focus{outline:2px solid #2980B9;outline-offset:1px}
+.search{font-size:13px;padding:7px 12px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;color:#1a1a1a;width:220px}
+.search:focus{outline:2px solid #2980B9;outline-offset:1px}
+.refresh-info{margin-left:auto;font-size:12px;color:#94A3B8}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:start}
+@media(max-width:900px){.pipeline{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.pipeline{grid-template-columns:1fr}}
+.col-wrap{border-radius:10px;border:1px solid #E2E8F0;background:#FAFAFA;padding:8px;min-height:180px}
+.col-header{text-align:center;padding:8px 6px 6px;border-radius:7px 7px 0 0;margin:-8px -8px 10px;font-size:13px;font-weight:700}
+.col-header .col-sub{font-size:10px;font-weight:400;opacity:.7;display:block;margin-top:1px}
+.col-count{display:inline-block;background:rgba(0,0,0,.12);border-radius:9999px;font-size:11px;padding:1px 8px;margin-top:4px;font-weight:400}
+.col-new .col-header{background:#DBEAFE;color:#1E40AF}
+.col-s1 .col-header{background:#D1FAE5;color:#065F46}
+.col-s2 .col-header{background:#FEF3C7;color:#78350F}
+.col-s3 .col-header{background:#EDE9FE;color:#4C1D95}
+.col-done .col-header{background:#F1F5F9;color:#475569}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:11px 13px;margin-bottom:9px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.card:hover{box-shadow:0 2px 8px rgba(0,0,0,.08);border-color:#94A3B8}
+.card.selected{border-color:#2980B9;box-shadow:0 0 0 2px rgba(41,128,185,.2)}
+.card-title{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:6px;line-height:1.35}
+.card-badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.badge{font-size:11px;padding:2px 8px;border-radius:9999px;font-weight:400}
+.b-produkt{background:#DBEAFE;color:#1E40AF}
+.b-strategi{background:#EDE9FE;color:#4C1D95}
+.b-innovation{background:#D1FAE5;color:#065F46}
+.b-proces{background:#FEF3C7;color:#78350F}
+.b-partnerskab{background:#FCE7F3;color:#9D174D}
+.b-andet{background:#F1F5F9;color:#475569}
+.b-prio-høj{background:#FEE2E2;color:#991B1B}
+.b-prio-medium{background:#FEF3C7;color:#78350F}
+.b-prio-lav{background:#D1FAE5;color:#065F46}
+.card-person{font-size:11px;color:#64748B;display:flex;align-items:center;gap:5px;margin-top:4px}
+.avatar{width:20px;height:20px;border-radius:50%;background:#DBEAFE;color:#1E40AF;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-active{background:#059669}
+.dot-wait{background:#D97706}
+.dot-reject{background:#DC2626}
+.dot-hold{background:#94A3B8}
+.card-date{font-size:10px;color:#94A3B8;margin-top:3px}
+.empty-col{font-size:12px;color:#94A3B8;text-align:center;padding:24px 8px}
+.detail{display:none;background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:1.5rem;margin-top:1.5rem}
+.detail.open{display:block}
+.dp-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;gap:1rem}
+.dp-title{font-size:17px;font-weight:700;color:#1B3A6B}
+.dp-close{background:none;border:none;cursor:pointer;color:#64748B;font-size:22px;line-height:1;padding:0 2px;flex-shrink:0}
+.dp-close:hover{color:#1a1a1a}
+.dp-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.step-track{display:flex;border-radius:6px;overflow:hidden;border:1px solid #E2E8F0;margin:1rem 0}
+.st-item{flex:1;text-align:center;padding:7px 4px;font-size:11px;background:#F8FAFC;color:#64748B;border-right:1px solid #E2E8F0}
+.st-item:last-child{border-right:none}
+.st-item.done{background:#D1FAE5;color:#065F46;font-weight:700}
+.st-item.active{background:#DBEAFE;color:#1E40AF;font-weight:700}
+.st-item.rejected{background:#FEE2E2;color:#991B1B;font-weight:700}
+.dp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.dp-grid{grid-template-columns:1fr}}
+.dp-field{display:flex;flex-direction:column;gap:3px}
+.dp-field label{font-size:11px;color:#64748B;text-transform:uppercase;letter-spacing:.5px}
+.dp-field p{font-size:13px;color:#1a1a1a}
+.dp-full{grid-column:1/-1}
+.dp-notes{background:#F8FAFC;border-radius:6px;padding:10px 12px;font-size:13px;color:#475569;border-left:3px solid #2980B9;margin-top:4px}
+.no-data{text-align:center;padding:3rem;color:#64748B;grid-column:1/-1}
+.no-data h3{font-size:16px;margin-bottom:8px;color:#1B3A6B}
+.no-data code{background:#F1F5F9;padding:2px 8px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-logo">LIFA Digital</span>
+    <div class="topbar-divider"></div>
+    <span class="topbar-title">Business Development Board</span>
+  </div>
+  <div class="topbar-right" id="opdateret"></div>
+</div>
+
+<div class="page">
+  <div class="metrics" id="metrics"></div>
+  <div class="controls">
+    <input class="search" type="text" id="search" placeholder="Søg efter titel, forfatter..." oninput="render()">
+    <select id="filterKat" onchange="render()">
+      <option value="">Alle kategorier</option>
+      <option>Produkt</option><option>Strategi</option>
+      <option>Innovation</option><option>Proces</option><option>Partnerskab</option><option>Andet</option>
+    </select>
+    <select id="filterPrio" onchange="render()">
+      <option value="">Alle prioriteter</option>
+      <option>Høj</option><option>Medium</option><option>Lav</option>
+    </select>
+    <select id="filterAfd" onchange="render()">
+      <option value="">Alle afdelinger</option>
+    </select>
+    <span class="refresh-info" id="refresh-info"></span>
+  </div>
+  <div class="pipeline" id="pipeline"></div>
+  <div class="detail" id="detail"></div>
+</div>
+
+<script>
+/* BDB_DATA_START */
+const EMBEDDED_DATA = {"opdateret": "19-06-2026 10:54", "ideas": [{"id": "001", "title": "Energidata", "desc": "Nyt kubeprodukt, der leverer operationelle nøgletal for kommunernes CO₂-udledning fra bygninger.", "kat": "Produkt", "forfatter": "Camilla", "afdeling": "Sales", "dato": "27-04-2026", "step": "Step 3", "status": "Under behandling", "partner": "Henrik", "s1dato": "11-05-2026", "s1udfald": "Godkendt", "s2dato": "18-05-2026", "s2udfald": "Godkendt", "s3dato": "10-07-2026", "s3udfald": "Under behandling", "prio": "Høj", "noter": "Business case under udarbejdelse"}, {"id": "002", "title": "Care – managed service", "desc": "Abonnementsbaseret managed service for forsyninger", "kat": "Produkt", "forfatter": "Didde", "afdeling": "Business Development", "dato": "15-01-2025", "step": "Step 1", "status": "Til behandling", "partner": "Morten", "s1dato": "22-01-2025", "s1udfald": "Godkendt", "s2dato": "29-01-2025", "s2udfald": "Godkendt", "s3dato": "19-02-2025", "s3udfald": "Under behandling", "prio": "Medium", "noter": "Business case udsendt til boardet"}, {"id": "003", "title": "LOIS applikationer", "desc": "Afklaring af plan for en række kundevendte \"LOIS applikationer\"", "kat": "Proces", "forfatter": "Preben", "afdeling": "P&D", "dato": "01-02-2025", "step": "Step 2", "status": "Til behandling", "partner": "Janus", "s1dato": "07-02-2025", "s1udfald": "Godkendt", "s2dato": "12-06-2026", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Medium", "noter": "Onepager forsinket"}, {"id": "004", "title": "GraphQL kald", "desc": "Automatisk klassificering af skader via billedgenkendelse", "kat": "Produkt", "forfatter": "Michael", "afdeling": "P&D", "dato": "07-05-2026", "step": "Indmeldt", "status": "Afventer pitch", "partner": "", "s1dato": "23-06-2026", "s1udfald": "Afventer", "s2dato": "", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Lav", "noter": "Afventer pitch"}, {"id": "005", "title": "BBR Sag", "desc": "Nyt Census produkt omhandlende byggeri m.m. i kommunen.", "kat": "Produkt", "forfatter": "Ulrik", "afdeling": "P&D", "dato": "11-05-2026", "step": "Indmeldt", "status": "Afventer pitch", "partner": "", "s1dato": "07-07-2026", "s1udfald": "Afventer", "s2dato": "", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Lav", "noter": "Afventer pitch"}, {"id": "006", "title": "Modus Advisory Partnerskab", "desc": "Potentielt partnerskab med Modus Advisory", "kat": "Partnerskab", "forfatter": "Morten", "afdeling": "Management", "dato": "12-05-2026", "step": "Indmeldt", "status": "Afventer pitch", "partner": "", "s1dato": "08-07-2026", "s1udfald": "Afventer", "s2dato": "", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Høj", "noter": "Afventer tilbagemelding fra Modus"}]};
+/* BDB_DATA_END */
+
+const COLS=[
+  {key:"Indmeldt", label:"Indmeldt",    sub:"Afventer pitch",       cls:"col-new"},
+  {key:"Step 1",   label:"Step 1",       sub:"Pitch for boardet",    cls:"col-s1"},
+  {key:"Step 2",   label:"Step 2",       sub:"Onepager",             cls:"col-s2"},
+  {key:"Step 3",   label:"Step 3",       sub:"Business case",        cls:"col-s3"},
+  {key:"done",     label:"Afsluttet",    sub:"Godkendt eller afvist", cls:"col-done"},
+];
+
+let ALL_IDEAS = [];
+let selected = null;
+
+function stepOf(idea){
+  if(["Godkendt","Afvist"].includes(idea.step)) return "done";
+  return idea.step || "Indmeldt";
+}
+function initials(name){
+  return (name||"?").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+}
+function dotClass(status){
+  const s=(status||"").toLowerCase();
+  if(s.includes("afvist")) return "dot-reject";
+  if(s.includes("afventer")||s.includes("hold")) return "dot-wait";
+  return "dot-active";
+}
+function katBadge(k){
+  const map={produkt:"b-produkt",strategi:"b-strategi",innovation:"b-innovation",
+    proces:"b-proces",partnerskab:"b-partnerskab"};
+  return "badge "+(map[(k||"").toLowerCase()]||"b-andet");
+}
+function prioBadge(p){
+  const map={høj:"b-prio-høj",medium:"b-prio-medium",lav:"b-prio-lav"};
+  return "badge "+(map[(p||"").toLowerCase()]||"b-prio-medium");
+}
+function filtered(){
+  const q=(document.getElementById("search").value||"").toLowerCase();
+  const kat=document.getElementById("filterKat").value;
+  const prio=document.getElementById("filterPrio").value;
+  const afd=document.getElementById("filterAfd").value;
+  return ALL_IDEAS.filter(i=>{
+    if(kat && i.kat!==kat) return false;
+    if(prio && i.prio!==prio) return false;
+    if(afd && i.afdeling!==afd) return false;
+    if(q && !((i.title||"").toLowerCase().includes(q)||(i.forfatter||"").toLowerCase().includes(q)||(i.desc||"").toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+function renderMetrics(){
+  const total=ALL_IDEAS.length;
+  const active=ALL_IDEAS.filter(i=>!["Godkendt","Afvist"].includes(i.step)).length;
+  const s3=ALL_IDEAS.filter(i=>i.step==="Step 3").length;
+  const godkendt=ALL_IDEAS.filter(i=>i.step==="Godkendt").length;
+  const rate=total>0?Math.round(godkendt/total*100):0;
+  document.getElementById("metrics").innerHTML=`
+    <div class="metric"><div class="metric-label">Idéer i alt</div><div class="metric-value">${total}</div><div class="metric-sub">indmeldt</div></div>
+    <div class="metric"><div class="metric-label">Aktive</div><div class="metric-value">${active}</div><div class="metric-sub">i pipeline</div></div>
+    <div class="metric"><div class="metric-label">I Business Case</div><div class="metric-value">${s3}</div><div class="metric-sub">Step 3</div></div>
+    <div class="metric"><div class="metric-label">Godkendte</div><div class="metric-value">${godkendt}</div><div class="metric-sub">konverteringsrate ${rate}%</div></div>
+  `;
+}
+function trackHTML(idea){
+  const steps=["Indmeldt","Step 1","Step 2","Step 3"];
+  const cur=idea.step;
+  const curIdx=steps.indexOf(cur);
+  const rejected=cur==="Afvist";
+  let html=steps.map((s,i)=>{
+    let cls="st-item";
+    if(rejected && i<=curIdx) cls+=" rejected";
+    else if(i<curIdx) cls+=" done";
+    else if(s===cur) cls+=" active";
+    return `<div class="${cls}">${s}</div>`;
+  }).join("");
+  const doneCls="st-item"+(cur==="Godkendt"?" done":"")+(cur==="Afvist"?" rejected":"");
+  html+=`<div class="${doneCls}">Godkendt</div>`;
+  return html;
+}
+function openDetail(id){
+  const idea=ALL_IDEAS.find(i=>i.id===id);
+  if(!idea) return;
+  selected=id;
+  document.querySelectorAll(".card").forEach(c=>c.classList.remove("selected"));
+  const sel=document.querySelector(`.card[data-id="${id}"]`);
+  if(sel) sel.classList.add("selected");
+  const dp=document.getElementById("detail");
+  dp.className="detail open";
+  dp.innerHTML=`
+    <div class="dp-head">
+      <div>
+        <div class="dp-title">${idea.title}</div>
+        <div class="dp-badges">
+          <span class="${katBadge(idea.kat)}">${idea.kat}</span>
+          <span class="${prioBadge(idea.prio)}">Prioritet: ${idea.prio}</span>
+          <span class="badge" style="background:#F1F5F9;color:#475569">${idea.status||"–"}</span>
+        </div>
+      </div>
+      <button class="dp-close" onclick="closeDetail()">&#10005;</button>
+    </div>
+    <div class="step-track">${trackHTML(idea)}</div>
+    <div class="dp-grid">
+      <div class="dp-field dp-full"><label>Beskrivelse</label><p>${idea.desc||"–"}</p></div>
+      <div class="dp-field"><label>Forfatter</label><p>${idea.forfatter||"–"}</p></div>
+      <div class="dp-field"><label>Afdeling</label><p>${idea.afdeling||"–"}</p></div>
+      <div class="dp-field"><label>Indmeldt</label><p>${idea.dato||"–"}</p></div>
+      <div class="dp-field"><label>Sparringspartner (BDB)</label><p>${idea.partner||"–"}</p></div>
+      <div class="dp-field"><label>Step 1 – pitch</label><p>${idea.s1dato||"–"}${idea.s1udfald?" &nbsp;·&nbsp; "+idea.s1udfald:""}</p></div>
+      <div class="dp-field"><label>Step 2 – onepager frist</label><p>${idea.s2dato||"–"}${idea.s2udfald?" &nbsp;·&nbsp; "+idea.s2udfald:""}</p></div>
+      <div class="dp-field"><label>Step 3 – business case frist</label><p>${idea.s3dato||"–"}${idea.s3udfald?" &nbsp;·&nbsp; "+idea.s3udfald:""}</p></div>
+      <div class="dp-field dp-full"><label>Kommentarer / noter</label><div class="dp-notes">${idea.noter||"–"}</div></div>
+    </div>
+  `;
+  dp.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function closeDetail(){
+  selected=null;
+  document.querySelectorAll(".card").forEach(c=>c.classList.remove("selected"));
+  document.getElementById("detail").className="detail";
+}
+function render(){
+  const ideas=filtered();
+  renderMetrics();
+  document.getElementById("pipeline").innerHTML=COLS.map(col=>{
+    const cards=ideas.filter(i=>stepOf(i)===col.key);
+    const cardHTML=cards.length===0
+      ?`<div class="empty-col">Ingen idéer</div>`
+      :cards.map(i=>`
+        <div class="card${selected===i.id?" selected":""}" data-id="${i.id}" onclick="openDetail('${i.id}')">
+          <div class="card-title">${i.title}</div>
+          <div class="card-badges">
+            <span class="${katBadge(i.kat)}">${i.kat}</span>
+            <span class="${prioBadge(i.prio)}">${i.prio}</span>
+          </div>
+          <div class="card-person">
+            <span class="dot ${dotClass(i.status)}"></span>
+            <span class="avatar">${initials(i.forfatter)}</span>
+            <span>${i.forfatter}${i.afdeling?" · "+i.afdeling:""}</span>
+          </div>
+          ${i.dato?`<div class="card-date">Indmeldt ${i.dato}</div>`:""}
+        </div>`).join("");
+    return `<div class="col-wrap ${col.cls}">
+      <div class="col-header">${col.label}<span class="col-sub">${col.sub}</span><span class="col-count">${cards.length}</span></div>
+      ${cardHTML}
+    </div>`;
+  }).join("");
+}
+function populateAfdFilter(){
+  const afds=[...new Set(ALL_IDEAS.map(i=>i.afdeling).filter(Boolean))].sort();
+  const sel=document.getElementById("filterAfd");
+  sel.innerHTML='<option value="">Alle afdelinger</option>';
+  afds.forEach(a=>{
+    const o=document.createElement("option");
+    o.value=o.textContent=a;
+    sel.appendChild(o);
+  });
+}
+function init(){
+  const data = EMBEDDED_DATA;
+  ALL_IDEAS = data.ideas || [];
+  const ts = data.opdateret || "";
+  document.getElementById("opdateret").textContent = ts ? "Sidst opdateret " + ts : "";
+  document.getElementById("refresh-info").textContent = ts ? "Data fra " + ts : "";
+
+  if(ALL_IDEAS.length === 0){
+    document.getElementById("pipeline").innerHTML=`
+      <div class="no-data">
+        <h3>Ingen data endnu</h3>
+        <p>Kør Python-scriptet for at indlæse data fra Excel:<br><br>
+        <code>python bdb_export.py</code><br><br>
+        Åbn derefter denne fil igen.</p>
+      </div>`;
+    document.getElementById("metrics").innerHTML="";
+    return;
+  }
+  populateAfdFilter();
+  render();
+}
+init();
+</script>
+</body>
+</html>
