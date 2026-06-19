@@ -52,6 +52,7 @@ body{font-family:Arial,sans-serif;background:#F4F6F9;color:#1a1a1a;min-height:10
 .b-prio-høj{background:#FEE2E2;color:#991B1B}
 .b-prio-medium{background:#FEF3C7;color:#78350F}
 .b-prio-lav{background:#D1FAE5;color:#065F46}
+.b-year{background:#F1F5F9;color:#334155;font-weight:600}
 .card-person{font-size:11px;color:#64748B;display:flex;align-items:center;gap:5px;margin-top:4px}
 .avatar{width:20px;height:20px;border-radius:50%;background:#DBEAFE;color:#1E40AF;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
@@ -113,6 +114,9 @@ body{font-family:Arial,sans-serif;background:#F4F6F9;color:#1a1a1a;min-height:10
     <select id="filterAfd" onchange="render()">
       <option value="">Alle afdelinger</option>
     </select>
+    <select id="filterYear" onchange="render()">
+      <option value="">Alle årstal</option>
+    </select>
     <span class="refresh-info" id="refresh-info"></span>
   </div>
   <div class="pipeline" id="pipeline"></div>
@@ -121,7 +125,7 @@ body{font-family:Arial,sans-serif;background:#F4F6F9;color:#1a1a1a;min-height:10
 
 <script>
 /* BDB_DATA_START */
-const EMBEDDED_DATA = {"opdateret": "19-06-2026 11:42", "ideas": [{"id": "001", "title": "Energidata", "desc": "Nyt kubeprodukt, der leverer operationelle nøgletal for kommunernes CO₂-udledning fra bygninger.", "kat": "Produkt", "forfatter": "Camilla", "afdeling": "Sales", "dato": "27-04-2026", "step": "Step 3", "status": "Under behandling", "partner": "Henrik", "s1dato": "11-05-2026", "s1udfald": "Godkendt", "s2dato": "18-05-2026", "s2udfald": "Godkendt", "s3dato": "10-07-2026", "s3udfald": "Under behandling", "prio": "Høj", "noter": "Business case under udarbejdelse"}, {"id": "002", "title": "Care – managed service", "desc": "Abonnementsbaseret managed service for forsyninger", "kat": "Produkt", "forfatter": "Didde", "afdeling": "Business Development", "dato": "15-01-2025", "step": "Step 1", "status": "Til behandling", "partner": "Morten", "s1dato": "22-01-2025", "s1udfald": "Godkendt", "s2dato": "29-01-2025", "s2udfald": "Godkendt", "s3dato": "19-02-2025", "s3udfald": "Under behandling", "prio": "Medium", "noter": "Business case udsendt til boardet"}, {"id": "003", "title": "LOIS applikationer", "desc": "Afklaring af plan for en række kundevendte \"LOIS applikationer\"", "kat": "Proces", "forfatter": "Preben", "afdeling": "P&D", "dato": "01-02-2025", "step": "Step 2", "status": "Til behandling", "partner": "Janus", "s1dato": "07-02-2025", "s1udfald": "Godkendt", "s2dato": "12-06-2026", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Medium", "noter": "Onepager forsinket"}, {"id": "004", "title": "GraphQL kald", "desc": "Automatisk klassificering af skader via billedgenkendelse", "kat": "Produkt", "forfatter": "Michael", "afdeling": "P&D", "dato": "07-05-2026", "step": "Indmeldt", "status": "Afventer pitch", "partner": "", "s1dato": "23-06-2026", "s1udfald": "Afventer", "s2dato": "", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Lav", "noter": "Afventer pitch"}, {"id": "005", "title": "BBR Sag", "desc": "Nyt Census produkt omhandlende byggeri m.m. i kommunen.", "kat": "Produkt", "forfatter": "Ulrik", "afdeling": "P&D", "dato": "11-05-2026", "step": "Indmeldt", "status": "Afventer pitch", "partner": "", "s1dato": "07-07-2026", "s1udfald": "Afventer", "s2dato": "", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Lav", "noter": "Afventer pitch"}, {"id": "006", "title": "Modus Advisory Partnerskab", "desc": "Potentielt partnerskab med Modus Advisory", "kat": "Partnerskab", "forfatter": "Morten", "afdeling": "Management", "dato": "12-05-2026", "step": "Indmeldt", "status": "Afventer pitch", "partner": "", "s1dato": "08-07-2026", "s1udfald": "Afventer", "s2dato": "", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Høj", "noter": "Afventer tilbagemelding fra Modus"}]};
+const EMBEDDED_DATA = {"opdateret": "19-06-2026 12:03", "ideas": [{"id": "001", "title": "Energidata", "desc": "Nyt kubeprodukt, der leverer operationelle nøgletal for kommunernes CO₂-udledning fra bygninger.", "kat": "Produkt", "forfatter": "Camilla", "afdeling": "Sales", "dato": "27-04-2026", "step": "Step 3", "status": "Under behandling", "partner": "Henrik", "s1dato": "11-05-2026", "s1udfald": "Godkendt", "s2dato": "18-05-2026", "s2udfald": "Godkendt", "s3dato": "10-07-2026", "s3udfald": "Under behandling", "prio": "Høj", "noter": "Business case under udarbejdelse"}, {"id": "002", "title": "Care – managed service", "desc": "Abonnementsbaseret managed service for forsyninger", "kat": "Produkt", "forfatter": "Didde", "afdeling": "Business Development", "dato": "15-01-2025", "step": "Step 1", "status": "Til behandling", "partner": "Morten", "s1dato": "22-01-2025", "s1udfald": "Godkendt", "s2dato": "29-01-2025", "s2udfald": "Godkendt", "s3dato": "19-02-2025", "s3udfald": "Under behandling", "prio": "Medium", "noter": "Business case udsendt til boardet"}, {"id": "003", "title": "LOIS applikationer", "desc": "Afklaring af plan for en række kundevendte \"LOIS applikationer\"", "kat": "Proces", "forfatter": "Preben", "afdeling": "P&D", "dato": "01-02-2025", "step": "Step 2", "status": "Til behandling", "partner": "Janus", "s1dato": "07-02-2025", "s1udfald": "Godkendt", "s2dato": "12-06-2026", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Medium", "noter": "Onepager forsinket"}, {"id": "004", "title": "GraphQL kald", "desc": "Automatisk klassificering af skader via billedgenkendelse", "kat": "Produkt", "forfatter": "Michael", "afdeling": "P&D", "dato": "07-05-2026", "step": "Indmeldt", "status": "Afventer pitch", "partner": "", "s1dato": "23-06-2026", "s1udfald": "Afventer", "s2dato": "", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Lav", "noter": "Afventer pitch"}, {"id": "005", "title": "BBR Sag", "desc": "Nyt Census produkt omhandlende byggeri m.m. i kommunen.", "kat": "Produkt", "forfatter": "Ulrik", "afdeling": "P&D", "dato": "11-05-2026", "step": "Indmeldt", "status": "Afventer pitch", "partner": "", "s1dato": "07-07-2026", "s1udfald": "Afventer", "s2dato": "", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Lav", "noter": "Afventer pitch"}, {"id": "006", "title": "Modus Advisory Partnerskab", "desc": "Potentielt partnerskab med Modus Advisory", "kat": "Partnerskab", "forfatter": "Morten", "afdeling": "Management", "dato": "12-05-2026", "step": "Indmeldt", "status": "Afventer pitch", "partner": "", "s1dato": "08-07-2026", "s1udfald": "Afventer", "s2dato": "", "s2udfald": "", "s3dato": "", "s3udfald": "", "prio": "Høj", "noter": "Afventer tilbagemelding fra Modus"}]};
 /* BDB_DATA_END */
 
 const COLS=[
@@ -134,6 +138,13 @@ const COLS=[
 
 let ALL_IDEAS = [];
 let selected = null;
+
+function yearOf(idea){
+  // Bruger indmeldelsesdato som årstal – fx "15-01-2025" → "2025"
+  const d = idea.dato || "";
+  const m = d.match(/(\d{4})$/);
+  return m ? m[1] : "";
+}
 
 function stepOf(idea){
   if(["Godkendt","Afvist"].includes(idea.step)) return "done";
@@ -162,10 +173,12 @@ function filtered(){
   const kat=document.getElementById("filterKat").value;
   const prio=document.getElementById("filterPrio").value;
   const afd=document.getElementById("filterAfd").value;
+  const year=document.getElementById("filterYear").value;
   return ALL_IDEAS.filter(i=>{
     if(kat && i.kat!==kat) return false;
     if(prio && i.prio!==prio) return false;
     if(afd && i.afdeling!==afd) return false;
+    if(year && yearOf(i)!==year) return false;
     if(q && !((i.title||"").toLowerCase().includes(q)||(i.forfatter||"").toLowerCase().includes(q)||(i.desc||"").toLowerCase().includes(q))) return false;
     return true;
   });
@@ -208,6 +221,7 @@ function openDetail(id){
   if(sel) sel.classList.add("selected");
   const dp=document.getElementById("detail");
   dp.className="detail open";
+  const yr=yearOf(idea);
   dp.innerHTML=`
     <div class="dp-head">
       <div>
@@ -215,6 +229,7 @@ function openDetail(id){
         <div class="dp-badges">
           <span class="${katBadge(idea.kat)}">${idea.kat}</span>
           <span class="${prioBadge(idea.prio)}">Prioritet: ${idea.prio}</span>
+          ${yr?`<span class="badge b-year">${yr}</span>`:""}
           <span class="badge" style="background:#F1F5F9;color:#475569">${idea.status||"–"}</span>
         </div>
       </div>
@@ -247,12 +262,15 @@ function render(){
     const cards=ideas.filter(i=>stepOf(i)===col.key);
     const cardHTML=cards.length===0
       ?`<div class="empty-col">Ingen idéer</div>`
-      :cards.map(i=>`
+      :cards.map(i=>{
+        const yr=yearOf(i);
+        return `
         <div class="card${selected===i.id?" selected":""}" data-id="${i.id}" onclick="openDetail('${i.id}')">
           <div class="card-title">${i.title}</div>
           <div class="card-badges">
             <span class="${katBadge(i.kat)}">${i.kat}</span>
             <span class="${prioBadge(i.prio)}">${i.prio}</span>
+            ${yr?`<span class="badge b-year">${yr}</span>`:""}
           </div>
           <div class="card-person">
             <span class="dot ${dotClass(i.status)}"></span>
@@ -260,21 +278,31 @@ function render(){
             <span>${i.forfatter}${i.afdeling?" · "+i.afdeling:""}</span>
           </div>
           ${i.dato?`<div class="card-date">Indmeldt ${i.dato}</div>`:""}
-        </div>`).join("");
+        </div>`;
+      }).join("");
     return `<div class="col-wrap ${col.cls}">
       <div class="col-header">${col.label}<span class="col-sub">${col.sub}</span><span class="col-count">${cards.length}</span></div>
       ${cardHTML}
     </div>`;
   }).join("");
 }
-function populateAfdFilter(){
+function populateFilters(){
   const afds=[...new Set(ALL_IDEAS.map(i=>i.afdeling).filter(Boolean))].sort();
-  const sel=document.getElementById("filterAfd");
-  sel.innerHTML='<option value="">Alle afdelinger</option>';
+  const afdSel=document.getElementById("filterAfd");
+  afdSel.innerHTML='<option value="">Alle afdelinger</option>';
   afds.forEach(a=>{
     const o=document.createElement("option");
     o.value=o.textContent=a;
-    sel.appendChild(o);
+    afdSel.appendChild(o);
+  });
+
+  const years=[...new Set(ALL_IDEAS.map(i=>yearOf(i)).filter(Boolean))].sort().reverse();
+  const yearSel=document.getElementById("filterYear");
+  yearSel.innerHTML='<option value="">Alle årstal</option>';
+  years.forEach(y=>{
+    const o=document.createElement("option");
+    o.value=o.textContent=y;
+    yearSel.appendChild(o);
   });
 }
 function init(){
@@ -295,7 +323,7 @@ function init(){
     document.getElementById("metrics").innerHTML="";
     return;
   }
-  populateAfdFilter();
+  populateFilters();
   render();
 }
 init();
